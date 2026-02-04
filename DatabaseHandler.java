@@ -35,8 +35,6 @@ public class DatabaseHandler {
             }
 
             pstmt.executeUpdate();
-
-            // ONLY ADDITION
             ResultSet keys = pstmt.getGeneratedKeys();
             if (keys.next()) {
                 c.setCompetitorID(keys.getInt(1));

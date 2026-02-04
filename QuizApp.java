@@ -1,5 +1,4 @@
 package FinalJavaQuizApp;
-
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -10,7 +9,6 @@ import java.awt.event.WindowEvent;
 import java.awt.geom.RoundRectangle2D;
 import java.util.Arrays;
 import java.util.Collections;
-
 /**
  * QuizApp is the main GUI application for the Java Quiz.
  * It handles the login, main menu, quiz interface, and leaderboard display.
@@ -33,8 +31,6 @@ public class QuizApp {
     private final Font HEADER_FONT = new Font("Segoe UI", Font.BOLD, 24);
     private final Font NORMAL_FONT = new Font("Segoe UI", Font.PLAIN, 18);
 
-    // --- CUSTOM COMPONENTS ---
-
     /**
      * Custom styled button with hover effects and rounded corners.
      */
@@ -52,8 +48,7 @@ public class QuizApp {
             setFont(new Font("Segoe UI", Font.BOLD, 14));
             setCursor(new Cursor(Cursor.HAND_CURSOR));
             setBorder(new EmptyBorder(10, 20, 10, 20));
-            setBackground(ACCENT_COLOR); // ✅ FIX: Set default color so it's visible without hover
-
+            setBackground(ACCENT_COLOR); 
             addMouseListener(new java.awt.event.MouseAdapter() {
                 public void mouseEntered(java.awt.event.MouseEvent evt) {
                     setBackground(ACCENT_COLOR.darker());
@@ -66,7 +61,6 @@ public class QuizApp {
                 }
             });
         }
-
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
@@ -79,13 +73,11 @@ public class QuizApp {
             super.paintComponent(g);
             g2.dispose();
         }
-
         @Override
         protected void paintBorder(Graphics g) {
-            // No border
+         
         }
     }
-
     /**
      * Custom panel with a shadow effect and rounded corners.
      */
@@ -106,15 +98,13 @@ public class QuizApp {
             g2.fillRoundRect(0, 0, getWidth() - 5, getHeight() - 5, 20, 20);
 
             g2.dispose();
-            super.paintComponent(g); // Draw children
+            super.paintComponent(g);
         }
     }
-
     /**
      * Initializes the Quiz Application and sets the LookAndFeel.
      */
     public QuizApp() {
-        // Set System Look and Feel
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (Exception ignored) {
@@ -122,14 +112,12 @@ public class QuizApp {
 
         showLoginWindow();
     }
-
     /**
      * Helper to ensure a single JFrame instance is reused.
      * Starts a new frame if null, otherwise clears content and resets title.
      * 
      * @param title Title of the window.
      */
-    // ✅ HELPER: Ensure one frame instance is used throughout
     private void ensureFrame(String title) {
         if (frame == null) {
             frame = new JFrame(title);
@@ -140,23 +128,17 @@ public class QuizApp {
             frame.setVisible(true);
         } else {
             frame.setTitle(title);
-            frame.getContentPane().removeAll(); // Prepare for new content
-           
-            // Reset WindowListeners to avoid stacking them
+            frame.getContentPane().removeAll(); 
+         
             for (java.awt.event.WindowListener wl : frame.getWindowListeners()) {
                 frame.removeWindowListener(wl);
             }
-            // Reset default close operation to EXIT implied for menus unless overridden
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
             if (!frame.isVisible())
                 frame.setVisible(true);
         }
-        // IMPORTANT: Do NOT call setSize or pack here if frame exists,
-        // to preserve user's window state (maximized/resized).
     }
-
-    // --- 1. LOGIN WINDOW (Responsive GridBagLayout) ---
     /**
      * Displays the login window where users enter their details.
      */
@@ -174,7 +156,6 @@ public class QuizApp {
         gbc.insets = new Insets(10, 10, 10, 10);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        // Title
         JLabel title = new JLabel("Java Quiz Login", SwingConstants.CENTER);
         title.setFont(TITLE_FONT);
         title.setForeground(PRIMARY_COLOR);
@@ -183,7 +164,6 @@ public class QuizApp {
         gbc.gridwidth = 2;
         card.add(title, gbc);
 
-        // Inputs
         JTextField nameField = new JTextField(15);
         JTextField countryField = new JTextField(15);
         JComboBox<String> levelBox = new JComboBox<>(new String[] { "Beginner", "Intermediate", "Advanced" });
@@ -193,20 +173,19 @@ public class QuizApp {
         levelBox.setFont(NORMAL_FONT);
         levelBox.setBackground(Color.WHITE);
 
-        addFormRow(card, "Full Name:", nameField, 1);
-        addFormRow(card, "Country:", countryField, 2);
-        addFormRow(card, "Select Level:", levelBox, 3);
+        addFormRow(card, "Enter your Full Name:", nameField, 1);
+        addFormRow(card, "Add a Country:", countryField, 2);
+        addFormRow(card, "Choose a Level:", levelBox, 3);
 
-        // Login Button
         JButton loginBtn = new StyledButton("Start Quiz");
         gbc.gridy = 4;
         gbc.gridwidth = 2;
-        gbc.fill = GridBagConstraints.NONE; // Don't stretch button
+        gbc.fill = GridBagConstraints.NONE; 
         gbc.anchor = GridBagConstraints.CENTER;
         gbc.insets = new Insets(20, 10, 10, 10);
         card.add(loginBtn, gbc);
 
-        mainPanel.add(card); // Add card to main panel (centers automatically via GridBag)
+        mainPanel.add(card); 
 
         frame.add(mainPanel);
         frame.revalidate();
@@ -223,26 +202,22 @@ public class QuizApp {
                 return;
             }
 
-            // Create User
             String[] parts = fullName.split(" ");
             String first = parts[0];
-            String last = parts.length > 1 ? fullName.substring(first.length() + 1) : ""; // handle multi-word last
-                                                                                          // names roughly
-
+            String last = parts.length > 1 ? fullName.substring(first.length() + 1) : ""; 
+                                                                                         
             Name name = new Name(first, last);
-            int[] scores = new int[5]; // Init empty scores
+            int[] scores = new int[5]; 
             currentUser = new QuizCompetitor(0, name, level, country, scores);
 
             try {
                 loadQuestionsFromDB(level);
-                // frame.dispose(); // NO!
                 showMainMenu();
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(frame, "Could not load questions: " + ex.getMessage());
             }
         });
     }
-
     /**
      * Helper to add a labelled input row to the login form.
      */
@@ -264,8 +239,6 @@ public class QuizApp {
         gbc.weightx = 1.0;
         panel.add(field, gbc);
     }
-
-    // --- 2. MAIN MENU ---
     /**
      * Displays the main menu with options to start quiz, view leaderboard, details,
      * or quit.
@@ -277,7 +250,7 @@ public class QuizApp {
         mainPanel.setBackground(BG_COLOR);
 
         CardPanel card = new CardPanel();
-        card.setLayout(new GridLayout(5, 1, 15, 15)); // Vertical stack
+        card.setLayout(new GridLayout(5, 1, 15, 15)); 
         card.setBorder(new EmptyBorder(30, 50, 30, 50));
 
         JLabel welcome = new JLabel("Welcome, " + currentUser.getName().getFirstName(), SwingConstants.CENTER);
@@ -289,8 +262,7 @@ public class QuizApp {
         StyledButton detailsBtn = new StyledButton("Show Details");
         StyledButton quitBtn = new StyledButton("Exit Application");
 
-        // Color variations for buttons
-        quitBtn.setBackground(new Color(169, 50, 38)); // Burnt Red/Sienna for quit
+        quitBtn.setBackground(new Color(169, 50, 38)); 
 
         card.add(welcome);
         card.add(startBtn);
@@ -314,15 +286,13 @@ public class QuizApp {
         detailsBtn.addActionListener(e -> showDetailsDialog());
         quitBtn.addActionListener(e -> System.exit(0));
     }
-
     /**
      * Displays the quiz window with questions and options.
      */
     private void showQuizWindow() {
         ensureFrame("Java Basic Quiz");
-        frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE); // Prevent accidental closing
+        frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         
-        // Add Close Confirmation
         frame.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
@@ -335,9 +305,6 @@ public class QuizApp {
                 );
                 
                 if (option == JOptionPane.YES_OPTION) {
-                    // Decide if you want to exit app or go to menu. 
-                    // Usually Close button implies closing the app or window.
-                    // Since it's the main frame, closing the app is standard behavior.
                     System.exit(0);
                 }
             }
@@ -347,7 +314,6 @@ public class QuizApp {
         mainPanel.setBackground(BG_COLOR);
         mainPanel.setBorder(new EmptyBorder(20, 20, 20, 20));
 
-        // Top Bar
         JPanel topBar = new JPanel(new BorderLayout());
         topBar.setBackground(BG_COLOR);
         JLabel progress = new JLabel("Loading...");
@@ -356,7 +322,6 @@ public class QuizApp {
         topBar.add(progress, BorderLayout.WEST);
         mainPanel.add(topBar, BorderLayout.NORTH);
 
-        // Content Area (Card)
         CardPanel qCard = new CardPanel();
         qCard.setLayout(new BorderLayout(20, 20));
         qCard.setBorder(new EmptyBorder(30, 30, 30, 30));
@@ -382,20 +347,17 @@ public class QuizApp {
         }
         qCard.add(optionsPanel, BorderLayout.CENTER);
 
-        // Center the card
         JPanel cardWrapper = new JPanel(new GridBagLayout());
         cardWrapper.setBackground(BG_COLOR);
         cardWrapper.add(qCard);
 
         mainPanel.add(cardWrapper, BorderLayout.CENTER);
 
-        // Bottom Bar
-        // Change from FlowLayout to BorderLayout to accommodate Back and Next buttons
         JPanel bottomBar = new JPanel(new BorderLayout()); 
         bottomBar.setBackground(BG_COLOR);
-        bottomBar.setBorder(new EmptyBorder(10, 0, 0, 0)); // Add spacing
+        bottomBar.setBorder(new EmptyBorder(10, 0, 0, 0)); 
 
-        JButton backBtn = new StyledButton("Back"); // New Back Button
+        JButton backBtn = new StyledButton("Back"); 
         JButton nextBtn = new StyledButton("Next Question");
         
         bottomBar.add(backBtn, BorderLayout.WEST);
@@ -406,9 +368,8 @@ public class QuizApp {
         frame.add(mainPanel);
         frame.revalidate();
         frame.repaint();
-        frame.setVisible(true); // Ensure visible
+        frame.setVisible(true);
 
-        // Function to update UI for current question
         Runnable updateUI = () -> {
             Question q = questions[currentQuestion];
             progress.setText("Question " + (currentQuestion + 1) + " of " + questions.length);
@@ -421,15 +382,12 @@ public class QuizApp {
 
             nextBtn.setText(currentQuestion == questions.length - 1 ? "Submit Quiz" : "Next Question");
         };
-
-        // Initial update
         updateUI.run();
         
-        // Back Button Logic
         backBtn.addActionListener(e -> {
             int option = JOptionPane.showConfirmDialog(
                 frame,
-                "Go back to Main Menu? Current progress will be lost.",
+                "Go back to Main Menu? your present progress will be lost.",
                 "Confirm Back",
                 JOptionPane.YES_NO_OPTION
             );
@@ -448,7 +406,7 @@ public class QuizApp {
             }
 
             if (selected == -1) {
-                JOptionPane.showMessageDialog(frame, "Please select an answer!", "Answer Required",
+                JOptionPane.showMessageDialog(frame, "Please choose an answer!", "Answer Required",
                         JOptionPane.WARNING_MESSAGE);
                 return;
             }
@@ -457,18 +415,17 @@ public class QuizApp {
             currentQuestion++;
 
             if (currentQuestion < questions.length) {
-                updateUI.run(); // Just update text, don't recreate frame!
+                updateUI.run(); 
             } else {
                 try {
                     calculateScores();
-                    JOptionPane.showMessageDialog(null, "Quiz Completed! Scores saved.", "Success",
+                    JOptionPane.showMessageDialog(null, "Quiz Completed! your scores are saved.", "Success",
                             JOptionPane.INFORMATION_MESSAGE);
 
-                    // Clear and go to menu
                     frame.getContentPane().removeAll();
                     frame.revalidate();
                     frame.repaint();
-                    showMainMenu(); // Main menu will rebuild its own UI on the same frame
+                    showMainMenu(); 
                 } catch (Exception ex) {
                     ex.printStackTrace();
                     JOptionPane.showMessageDialog(frame, "Error submitting quiz: " + ex.getMessage(),
@@ -478,8 +435,6 @@ public class QuizApp {
             }
         });
     }
-
-    // --- 4. LEADERBOARD + FREQUENCY (Clean Integration) ---
     /**
      * Opens a dialog showing the leaderboard and score frequencies.
      */
@@ -488,11 +443,10 @@ public class QuizApp {
         dialog.setSize(900, 600);
         dialog.setLocationRelativeTo(frame);
         dialog.setLayout(new BorderLayout());
-        dialog.getContentPane().setBackground(BG_COLOR); // Beige background
+        dialog.getContentPane().setBackground(BG_COLOR); 
 
         QuizCompetitor[] all = DatabaseHandler.getAllCompetitors();
 
-        // -- Table Panel --
         String[] columns = { "ID", "Name", "Level", "Country", "S1", "S2", "S3", "S4", "S5", "Overall" };
         Object[][] data = new Object[all.length][10];
 
@@ -515,12 +469,12 @@ public class QuizApp {
         table.setRowHeight(35);
         table.setFont(NORMAL_FONT);
         table.setOpaque(true);
-        table.setBackground(CARD_BG); // Warm White rows
-        table.setGridColor(new Color(215, 204, 200)); // Soft Brown lines
-        table.setSelectionBackground(ACCENT_COLOR); // Caramel selection
+        table.setBackground(CARD_BG); 
+        table.setGridColor(new Color(215, 204, 200)); 
+        table.setSelectionBackground(ACCENT_COLOR); 
         table.setSelectionForeground(Color.WHITE);
 
-        // Header Styling
+  
         JTableHeader header = table.getTableHeader();
         DefaultTableCellRenderer headerRenderer = new DefaultTableCellRenderer();
         headerRenderer.setBackground(PRIMARY_COLOR);
@@ -531,7 +485,6 @@ public class QuizApp {
 
         table.setFillsViewportHeight(true);
 
-        // Center align cells
         DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
         centerRenderer.setHorizontalAlignment(JLabel.CENTER);
         for (int x = 0; x < table.getColumnCount(); x++) {
@@ -539,17 +492,15 @@ public class QuizApp {
         }
 
         JScrollPane tablePane = new JScrollPane(table);
-        tablePane.setBorder(BorderFactory.createEmptyBorder()); // Remove default border
-        tablePane.getViewport().setBackground(BG_COLOR); // Match background
+        tablePane.setBorder(BorderFactory.createEmptyBorder()); 
+        tablePane.getViewport().setBackground(BG_COLOR); 
 
-        // Add a wrapper to apply padding
         JPanel tableWrapper = new JPanel(new BorderLayout());
         tableWrapper.setBackground(BG_COLOR);
         tableWrapper.setBorder(new EmptyBorder(10, 10, 10, 10));
         tableWrapper.add(tablePane, BorderLayout.CENTER);
 
-        // -- Frequency Panel --
-        JPanel frequencyPanel = new JPanel(new GridLayout(1, 6, 10, 10)); // Horizontal stats
+        JPanel frequencyPanel = new JPanel(new GridLayout(1, 6, 10, 10)); 
         frequencyPanel.setBorder(BorderFactory.createTitledBorder(
                 BorderFactory.createLineBorder(PRIMARY_COLOR, 1),
                 "Score Frequency",
@@ -585,7 +536,6 @@ public class QuizApp {
             frequencyPanel.add(statBox);
         }
 
-        // Layout
         dialog.add(tableWrapper, BorderLayout.CENTER);
 
         JPanel bottomContainer = new JPanel(new BorderLayout());
@@ -593,7 +543,6 @@ public class QuizApp {
         bottomContainer.setBorder(new EmptyBorder(10, 20, 20, 20));
         bottomContainer.setBackground(BG_COLOR);
 
-        // Add Back Button
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         buttonPanel.setBackground(BG_COLOR);
 
@@ -606,7 +555,6 @@ public class QuizApp {
         dialog.add(bottomContainer, BorderLayout.SOUTH);
         dialog.setVisible(true);
     }
-
     /**
      * Shows a dialog with options to view Short or Full details.
      */
@@ -617,7 +565,6 @@ public class QuizApp {
         dialog.setLayout(new BorderLayout());
         dialog.getContentPane().setBackground(BG_COLOR);
 
-        // --- Top Control Panel ---
         JPanel controlPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));
         controlPanel.setOpaque(false);
         controlPanel.setBorder(new EmptyBorder(10, 0, 0, 0));
@@ -625,7 +572,6 @@ public class QuizApp {
         JButton shortViewBtn = new StyledButton("Short View");
         JButton fullViewBtn = new StyledButton("Full View");
 
-        // Make buttons slightly smaller/different to distinguish from main actions
         Font btnFont = new Font("Segoe UI", Font.BOLD, 12);
         shortViewBtn.setFont(btnFont);
         fullViewBtn.setFont(btnFont);
@@ -635,7 +581,6 @@ public class QuizApp {
 
         dialog.add(controlPanel, BorderLayout.NORTH);
 
-        // --- Content Area ---
         CardPanel contentCard = new CardPanel();
         contentCard.setLayout(new BorderLayout(20, 20));
         contentCard.setBorder(new EmptyBorder(30, 30, 30, 30));
@@ -648,12 +593,10 @@ public class QuizApp {
         detailsArea.setEditable(false);
         detailsArea.setOpaque(false);
 
-        // Initial State
         detailsArea.setText(currentUser.getFullDetails());
 
         contentCard.add(detailsArea, BorderLayout.CENTER);
 
-        // Wrapper for margins
         JPanel contentWrapper = new JPanel(new BorderLayout());
         contentWrapper.setOpaque(false);
         contentWrapper.setBorder(new EmptyBorder(10, 20, 10, 20));
@@ -661,27 +604,22 @@ public class QuizApp {
 
         dialog.add(contentWrapper, BorderLayout.CENTER);
 
-        // --- Bottom Close Button ---
         JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         bottomPanel.setOpaque(false);
         bottomPanel.setBorder(new EmptyBorder(0, 0, 10, 20));
 
         JButton closeBtn = new StyledButton("Close");
-        closeBtn.setBackground(new Color(169, 50, 38)); // Burnt Red
+        closeBtn.setBackground(new Color(169, 50, 38)); 
         closeBtn.addActionListener(e -> dialog.dispose());
 
         bottomPanel.add(closeBtn);
         dialog.add(bottomPanel, BorderLayout.SOUTH);
 
-        // --- Logic ---
         shortViewBtn.addActionListener(e -> detailsArea.setText(currentUser.getShortDetails()));
         fullViewBtn.addActionListener(e -> detailsArea.setText(currentUser.getFullDetails()));
 
         dialog.setVisible(true);
     }
-
-    // --- HELPERS ---
-
     /**
      * Creates a base frame with default settings.
      */
@@ -693,7 +631,6 @@ public class QuizApp {
         f.setLocationRelativeTo(null);
         return f;
     }
-
     /**
      * Styles a text field with custom font and border.
      */
@@ -703,35 +640,24 @@ public class QuizApp {
                 BorderFactory.createLineBorder(new Color(215, 204, 200)),
                 BorderFactory.createEmptyBorder(5, 5, 5, 5)));
     }
-
     /**
      * Loads questions from the database for the given level.
      */
     private void loadQuestionsFromDB(String level) {
         questions = QuestionDBHandler.getQuestionsByLevel(level);
         if (questions.length != 25) {
-            // Fallback for demo/testing if DB is empty or has partial data
-            // throw new RuntimeException("Expected 25 questions, found " +
-            // questions.length);
-            // Alternatively, handle gracefully if < 25
             if (questions.length == 0)
                 throw new RuntimeException("No questions found for level " + level);
         }
         Collections.shuffle(Arrays.asList(questions));
         answers = new int[questions.length];
     }
-
     /**
      * Calculates the final scores based on the answers and saves to the database.
      */
     private void calculateScores() throws Exception {
         int[] finalScores = new int[5];
-        // Questions logic: 5 sets of 5 questions?
-        // Original code logic:
-        // for i=0..4 { for j=0..4 { idx = i*5 + j ... } }
-        // implying the 25 questions are grouped into 5 stages?
-        // We will keep this logic but ensure array bounds safety.
-
+        
         for (int i = 0; i < 5; i++) {
             int correct = 0;
             for (int j = 0; j < 5; j++) {
@@ -753,7 +679,6 @@ public class QuizApp {
 
         DatabaseHandler.saveCompetitor(currentUser);
     }
-
     /**
      * Main entry point for the application.
      * 

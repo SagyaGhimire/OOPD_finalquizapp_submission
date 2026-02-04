@@ -7,7 +7,6 @@ public class Name {
 
     private String firstName;
     private String lastName;
-
     /**
      * Constructs a Name object.
      * null inputs are converted to empty strings.
@@ -44,18 +43,12 @@ public class Name {
      *
      * @return A string containing the initials.
      */
-    // ✅ SAFETY FIX ONLY
     public String getInitials() {
         char f = firstName.isEmpty() ? '?' : firstName.charAt(0);
         char l = lastName.isEmpty() ? '?' : lastName.charAt(0);
         return "" + f + l;
     }
 
-    /**
-     * Returns the full name.
-     *
-     * @return The first and last name separated by a space, trimmed.
-     */
     public String getFullName() {
         return (firstName + " " + lastName).trim();
     }

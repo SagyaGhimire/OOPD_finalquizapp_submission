@@ -7,8 +7,8 @@ package FinalJavaQuizApp;
 public class Question {
 
     private String questionText;
-    private String[] options; // 4 options
-    private int correctOption; // 0–3
+    private String[] options; 
+    private int correctOption; 
 
     /**
      * Constructs a new Question.

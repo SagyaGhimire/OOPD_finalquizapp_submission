@@ -11,9 +11,7 @@ import FinalJavaQuizApp.QuizCompetitor;
  * @version 1.0
  */
 public class Manager {
-
     private CompetitorList competitorList;
-
     /**
      * Constructs a Manager object.
      * Retrieves all competitors from the database to initialize the list.
@@ -23,7 +21,6 @@ public class Manager {
         QuizCompetitor[] all = DatabaseHandler.getAllCompetitors();
         competitorList = new CompetitorList(all);
     }
-
     /**
      * Displays the full leaderboard of all competitors.
      * Shows detailed scores and statistics.
@@ -33,7 +30,6 @@ public class Manager {
         competitorList.displayLeaderboard();
         competitorList.displayScoreFrequencies();
     }
-
     /**
      * Displays the details of the top performing competitor.
      */
@@ -46,7 +42,6 @@ public class Manager {
             System.out.println("No competitors found.");
         }
     }
-
     /**
      * Displays short details for a specific competitor by ID.
      *
@@ -61,7 +56,6 @@ public class Manager {
         }
         System.out.println("Competitor ID " + id + " not found.");
     }
-
     /**
      * Gets the CompetitorList object.
      *
@@ -70,12 +64,6 @@ public class Manager {
     public CompetitorList getCompetitorList() {
         return competitorList;
     }
-
-    /**
-     * Main method for testing the Manager class functionality.
-     *
-     * @param args Command line arguments (not used).
-     */
     public static void main(String[] args) {
         Manager m = new Manager();
         m.showLeaderboard();

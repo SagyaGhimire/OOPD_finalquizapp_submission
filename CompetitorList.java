@@ -1,6 +1,5 @@
 package FinalJavaQuizApp;
 import java.util.*;
-
 /**
  * Manages a list of QuizCompetitor objects.
  * Provides methods to add competitors, calculate statistics, and display
